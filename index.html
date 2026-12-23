@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>不能比較的我們｜一顆蘋果與一顆橘子的冬日愛情電影繪本</title>
+<meta name="description" content="如果有人告訴你，這世界上有一種愛情，連上帝的秤都無法丈量——點擊展開 5 幅原創電影劇照、動態雨夜星火與互動音效特效！" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="zh_TW" />
+<meta property="og:site_name" content="不能比較的我們" />
+<meta property="og:title" content="不能比較的我們｜互動電影繪本版" />
+<meta property="og:description" content="一顆怕熱的蘋果，在最冷的一場雨夜，撞上了一顆怕冷的橘子。內含 5 幅電影級劇照與互動星火特效 ✨" />
+<meta property="og:image" content="https://jonnychiu.github.io/apple-and-orange-story/og-cover.jpg" />
+<meta property="og:image:secure_url" content="https://jonnychiu.github.io/apple-and-orange-story/og-cover.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://jonnychiu.github.io/apple-and-orange-story/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="不能比較的我們｜互動電影繪本版" />
+<meta name="twitter:description" content="一顆怕熱的蘋果，在最冷的一場雨夜，撞上了一顆怕冷的橘子。內含 5 幅電影級劇照與互動星火特效 ✨" />
+<meta name="twitter:image" content="https://jonnychiu.github.io/apple-and-orange-story/og-cover.jpg" />
+<meta name="theme-color" content="#0b0d17" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2286%22>🍊</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    background: #0b0d17;
+    color: #f8fafc;
+    transition: background 1.2s ease;
+    font-family: "Noto Serif TC", "Songti TC", "PMingLiU", "PingFang TC", "Microsoft JhengHei", serif;
+  }
+  .sans-ui {
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  }
+
+  /* Dynamic atmospheric backgrounds per chapter */
+  body[data-scene="prologue"] { background: radial-gradient(circle at 50% 18%, #2a1830 0%, #101325 48%, #070912 100%); }
+  body[data-scene="ch1"] { background: radial-gradient(circle at 72% 28%, #3a210f 0%, #1c1520 45%, #0c101b 100%); }
+  body[data-scene="ch2"] { background: radial-gradient(circle at 28% 30%, #0f2f46 0%, #0a1b2a 48%, #050a12 100%); }
+  body[data-scene="ch3"] { background: radial-gradient(circle at 50% 45%, #4a230a 0%, #24101c 48%, #09060d 100%); }
+  body[data-scene="ch4"] { background: radial-gradient(circle at 60% 35%, #3d2412 0%, #1a1522 50%, #0d0c14 100%); }
+
+  /* Full-screen ambient canvas */
+  #fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* Grain & cinematic vignette */
+  .vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9;
+    background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.52) 100%);
+  }
+
+  /* Progress bar */
+  #progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    z-index: 60;
+    background: linear-gradient(90deg, #ef4444, #f97316, #fbbf24, #f43f5e);
+    box-shadow: 0 0 12px rgba(249, 115, 22, 0.85);
+    transition: width 0.08s linear;
+  }
+
+  /* Reveal animations */
+  .reveal {
+    opacity: 0;
+    transform: translateY(34px) scale(0.985);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* Subtle Ken Burns motion on cinema frames */
+  .cinema-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease, box-shadow 0.4s ease;
+    cursor: zoom-in;
+  }
+  .cinema-frame:hover {
+    box-shadow: 0 34px 90px rgba(249, 115, 22, 0.22), 0 0 32px rgba(239, 68, 68, 0.18);
+  }
+  .cinema-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform: scale(1.02);
+    animation: kenBurns 18s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .cinema-frame .sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(125deg, rgba(255,255,255,0.16) 0%, transparent 35%, transparent 65%, rgba(251,146,60,0.12) 100%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .cinema-frame:hover .sheen { opacity: 1; }
+
+  @keyframes kenBurns {
+    0% { transform: scale(1.01) translate(0%, 0%); }
+    100% { transform: scale(1.075) translate(-0.8%, -0.6%); }
+  }
+
+  /* Shimmering headline gradient */
+  .title-glow {
+    background: linear-gradient(105deg, #fecaca 0%, #fb7185 24%, #fb923c 52%, #fde68a 78%, #fecaca 100%);
+    background-size: 240% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 7s linear infinite;
+    text-shadow: 0 0 40px rgba(249, 115, 22, 0.25);
+  }
+  @keyframes shimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 240% center; }
+  }
+
+  /* Quote callout glow */
+  .quote-card {
+    position: relative;
+    border-radius: 16px;
+    padding: 1.5rem 1.75rem;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.35s ease;
+  }
+  .quote-card:hover { transform: translateY(-2px); }
+  .quote-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.8s ease;
+  }
+  .quote-card:hover::before { transform: translateX(120%); }
+
+  /* Floating hero orb */
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+  .float-slow { animation: floatY 5.5s ease-in-out infinite; }
+
+  /* Gauge animation */
+  .gauge-fill {
+    width: 0%;
+    transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .visible .gauge-fill { width: var(--target-w); }
+
+  /* Lightbox */
+  #lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(5, 7, 14, 0.92);
+    backdrop-filter: blur(16px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+  }
+  #lightbox.open { display: flex; }
+
+  /* Heart pulse */
+  @keyframes pulseAura {
+    0%, 100% { box-shadow: 0 0 24px rgba(249, 115, 22, 0.35), 0 0 60px rgba(239, 68, 68, 0.18); }
+    50% { box-shadow: 0 0 44px rgba(251, 191, 36, 0.6), 0 0 90px rgba(239, 68, 68, 0.35); }
+  }
+  .finale-aura { animation: pulseAura 2.8s ease-in-out infinite; }
+
+  /* Glass nav pill */
+  .nav-pill {
+    transition: all 0.25s ease;
+    color: rgba(241, 245, 249, 0.72);
+  }
+  .nav-pill.active {
+    background: linear-gradient(90deg, rgba(239, 68, 68, 0.85), rgba(249, 115, 22, 0.85));
+    color: #fff;
+    box-shadow: 0 0 18px rgba(249, 115, 22, 0.45);
+  }
+
+  /* Reduced FX mode */
+  body.calm-mode #fx-canvas { opacity: 0.2; }
+  body.calm-mode .cinema-frame img { animation: none; }
+
+  /* Click ripple ring */
+  .spark-ring {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    border: 2px solid rgba(251, 191, 36, 0.9);
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: none;
+    z-index: 40;
+    animation: rippleOut 0.65s ease-out forwards;
+  }
+  @keyframes rippleOut {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(9); opacity: 0; }
+  }
+</style>
+</head>
+<body data-scene="prologue">
+
+<div id="progress-bar"></div>
+<div class="vignette"></div>
+<canvas id="fx-canvas"></canvas>
+
+<!-- Sticky Glass Navigation -->
+<header class="sans-ui fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-4xl rounded-full px-3 py-2 flex items-center justify-between gap-2 border border-white/15 bg-black/45 backdrop-blur-xl shadow-2xl">
+  <div class="flex items-center gap-1 overflow-x-auto no-scrollbar text-xs whitespace-nowrap">
+    <a href="#prologue" class="nav-pill active px-3 py-1.5 rounded-full font-medium" data-nav="prologue">序幕</a>
+    <a href="#ch1" class="nav-pill px-3 py-1.5 rounded-full font-medium" data-nav="ch1">I 銀河</a>
+    <a href="#ch2" class="nav-pill px-3 py-1.5 rounded-full font-medium" data-nav="ch2">II 冰牢</a>
+    <a href="#ch3" class="nav-pill px-3 py-1.5 rounded-full font-medium" data-nav="ch3">III 超新星</a>
+    <a href="#ch4" class="nav-pill px-3 py-1.5 rounded-full font-medium" data-nav="ch4">IV 宇宙</a>
+  </div>
+  <div class="flex items-center gap-1.5 shrink-0 text-xs">
+    <button id="sound-btn" class="px-2.5 py-1.5 rounded-full border border-white/15 bg-white/5 hover:bg-white/15 text-amber-200 transition cursor-pointer" title="切換音效">🔇 音效</button>
+    <button id="fx-btn" class="px-2.5 py-1.5 rounded-full border border-orange-400/40 bg-orange-500/20 hover:bg-orange-500/35 text-orange-200 transition cursor-pointer" title="切換特效強度">✨ 炸裂</button>
+  </div>
+</header>
+
+<main class="relative z-20 max-w-4xl mx-auto px-5 sm:px-8 pt-24 pb-28">
+
+  <!-- PROLOGUE / HERO -->
+  <section id="prologue" data-scene-trigger="prologue" class="pt-4 pb-16 sm:pb-24 text-center">
+    <div class="sans-ui inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 text-amber-200 text-xs tracking-widest uppercase mb-6 float-slow">
+      <span>●</span> 典藏互動電影繪本版  •  點擊畫面可引爆香氣粒子
+    </div>
+
+    <h1 class="title-glow text-5xl sm:text-7xl font-black tracking-wider leading-tight mb-4">
+      不能比較的我們
+    </h1>
+    <p class="text-base sm:text-xl text-orange-200/90 italic tracking-wide mb-8">
+      一顆怕熱的蘋果，在最冷的一場雨夜，撞上了一顆怕冷的橘子
+    </p>
+
+    <div class="cinema-frame mx-auto mb-8 max-w-3xl" data-lightbox-caption="序幕主視覺：當冰冷的高山之紅，撞見熾熱的南方之光">
+      <img data-img="cover" src="./images/cover.jpg" alt="不能比較的我們 主視覺" />
+      <div class="sheen"></div>
+      <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex items-end justify-between px-4 pb-3 text-xs sans-ui text-white/80">
+        <span>點擊劇照可全螢幕鑑賞</span>
+        <span class="px-2 py-0.5 rounded-full bg-black/45 border border-white/15">Movie Key Art</span>
+      </div>
+    </div>
+
+    <div class="max-w-2xl mx-auto quote-card bg-gradient-to-br from-rose-500/15 via-black/35 to-amber-500/15 border border-orange-300/25 text-left sm:text-center mb-10" onclick="burstCenter(event, 'gold')">
+      <p class="text-base sm:text-lg leading-relaxed text-amber-50">
+        「如果有人告訴你，這世界上有一種愛情，連上帝的秤都無法丈量——那一定是冬天裡，一顆怕熱的蘋果，遇上了一顆怕冷的橘子。」
+      </p>
+      <p class="sans-ui text-xs text-amber-300/80 mt-3 tracking-wider">點擊金句，釋放橘香星火 ✦</p>
+    </div>
+
+    <div class="sans-ui flex flex-wrap items-center justify-center gap-3">
+      <a href="#ch1" class="px-6 py-3 rounded-full bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 text-white font-semibold text-sm shadow-lg shadow-orange-600/35 hover:scale-105 transition">
+        開始閱讀第一章 ↓
+      </a>
+      <button onclick="superExplosion()" class="px-5 py-3 rounded-full border border-amber-300/40 bg-amber-500/10 hover:bg-amber-500/25 text-amber-200 font-medium text-sm transition cursor-pointer">
+        ✦ 引爆滿屏火花
+      </button>
+      <a href="https://docs.google.com/document/d/16GZ2W1ZYh_ij427lx5I9YQyvNpBO2-K6bRZyFCXDrxw/edit" target="_blank" rel="noopener" class="px-5 py-3 rounded-full border border-white/20 bg-white/5 hover:bg-white/15 text-slate-200 font-medium text-sm transition">
+        開啟 Google 文件版 ↗
+      </a>
+    </div>
+  </section>
+
+  <!-- CHARACTER CONTRAST CARDS -->
+  <section class="reveal grid grid-cols-1 md:grid-cols-2 gap-5 mb-20 sans-ui">
+    <div class="rounded-2xl p-6 border border-rose-400/25 bg-gradient-to-br from-rose-950/60 via-slate-900/70 to-sky-950/50 backdrop-blur-md">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30">主角 I</span>
+        <span class="text-2xl">🍎</span>
+      </div>
+      <h3 class="text-xl font-bold text-rose-200 mb-1">她・高山富士蘋果</h3>
+      <p class="text-xs text-slate-300/80 mb-4">高海拔霜降白霧・靜默松風・完整不拆分</p>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <div class="flex justify-between mb-1 text-slate-300"><span>清脆冷冽</span><span>96%</span></div>
+          <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="gauge-fill h-full rounded-full bg-gradient-to-r from-sky-400 to-rose-400" style="--target-w:96%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-1 text-slate-300"><span>克制隱忍</span><span>92%</span></div>
+          <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="gauge-fill h-full rounded-full bg-gradient-to-r from-rose-500 to-pink-300" style="--target-w:92%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-1 text-slate-300"><span>怕冷指數</span><span>15%</span></div>
+          <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="gauge-fill h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500" style="--target-w:15%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl p-6 border border-amber-400/25 bg-gradient-to-br from-amber-950/60 via-orange-950/45 to-slate-900/70 backdrop-blur-md">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">主角 II</span>
+        <span class="text-2xl">🍊</span>
+      </div>
+      <h3 class="text-xl font-bold text-amber-200 mb-1">他・南方陽光橘子</h3>
+      <p class="text-xs text-slate-300/80 mb-4">南方紅土山坡・午後暴雨・一瓣一瓣敞開</p>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <div class="flex justify-between mb-1 text-slate-300"><span>香氣殺傷力</span><span>99%</span></div>
+          <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="gauge-fill h-full rounded-full bg-gradient-to-r from-orange-500 to-yellow-300" style="--target-w:99%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-1 text-slate-300"><span>溫暖治癒度</span><span>95%</span></div>
+          <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="gauge-fill h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-400" style="--target-w:95%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-1 text-slate-300"><span>怕冷指數</span><span>88%</span></div>
+          <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="gauge-fill h-full rounded-full bg-gradient-to-r from-amber-400 to-red-500" style="--target-w:88%"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 1 -->
+  <article id="ch1" data-scene-trigger="ch1" class="pt-12 pb-24 space-y-7">
+    <div class="reveal text-center sm:text-left">
+      <div class="sans-ui text-xs tracking-[0.25em] text-amber-300/85 uppercase mb-2">Chapter 01  •  Midnight Glow</div>
+      <h2 class="text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-300 via-orange-200 to-amber-300">
+        兩公分的銀河
+      </h2>
+    </div>
+
+    <figure class="reveal">
+      <div class="cinema-frame" data-lightbox-caption="第一章劇照：午夜兩公分木板縫隙裡，那束穿越寒意的金色橘光">
+        <img data-img="divider" src="./images/divider.jpg" alt="第一章 兩公分的銀河" />
+        <div class="sheen"></div>
+      </div>
+      <figcaption class="sans-ui text-xs text-slate-400 text-center mt-2.5 italic">▲ 午夜兩公分木板縫隙裡，那束穿越寒意的金色橘光</figcaption>
+    </figure>
+
+    <div class="reveal space-y-5 text-base sm:text-[17.5px] leading-[1.95] text-slate-100/95">
+      <p>街角水果攤的木架上，蘋果與橘子之間，始終橫亙著一道兩公分厚的木板。</p>
+      <p>左邊是她，一顆來自高冷山谷的富士蘋果。果皮平滑緊實，泛著乾淨而冷冽的深紅，像是把霜降前最後一道晚霞鎖進了身體裡。她從小被教導要保持完整、保持安靜、保持無可挑剔的脆度——果蒂朝上，整整齊齊，連呼吸都不敢發出聲音。</p>
+      <p>右邊是他，一顆來自南方陽光山坡的橘子。凹凸不平的外皮亮得像一盞執拗的小燈籠，身上那股濃烈得藏不住的柑橘精油香，哪怕鐵捲門已經轟隆隆拉下、整個世界沉進濕冷的午夜，依然能像煙火一樣噼啪炸開，把木架上那股陰鬱的潮氣沖得暖呼呼的。</p>
+      <p>第一個深夜，日光燈管在頭頂發出細微的嗡鳴。木板縫隙突然漏進一束細得發亮的暖光，直直落進她的眼底。</p>
+      <p>「喂，那邊穿紅禮服的小姐。」橘子的聲音帶著曬過太陽的沙啞與笑意，「你那邊冷不冷？我看你臉上都在冒白霧了。」</p>
+      <p>蘋果微微一震。還沒來得及回答，一股混合著陽光、泥土與蜂蜜的微酸香氣已經穿過那條裂縫，像一把無聲的鑰匙，輕輕叩開了她緊鎖的冰殼。</p>
+      <p>「不冷，」她硬是讓聲音保持平穩，「我們本來就怕熱，冷一點，才能永遠保持最好的樣子。」</p>
+      <p>「真好啊，」橘子輕笑，「不像我，一天不曬太陽就怕自己皺巴巴的，剝開還碎成一瓣一瓣。」</p>
+      <p>「才不會。」蘋果忍不住小聲補了一句，「你亮亮的，像整間店裡唯一的星星。」</p>
+      <p>空氣靜了半秒，彷彿有一粒看不見的橘色星火在縫隙裡怦然爆開。從那晚起，兩公分不再是隔閡，而是一條秘密的銀河。她把高山凌晨的白霧、霜落時聽見的松濤說給他聽；他把南方紅土的滾燙、午後暴雨砸在葉上的鼓聲，還有果農邊摘邊唱的走音情歌全倒給她。</p>
+      <p>直到那個飄著細風的下午，一位提著公事包的客人隨手挑起蘋果掂了掂，又瞥了一眼橘子，嗤笑了一聲：「價格差這麼多，口感又不一樣，有什麼好挑的？反正蘋果跟橘子，本來就沒辦法比較嘛。」</p>
+      <p>那天晚上，木架安靜得像一片凍住的湖。</p>
+      <p>「我們真的不能放在一起吧。」蘋果盯著自己倒映在木板上的紅影，聲音第一次輕得像快要碎掉，「我的果皮硬、果肉脆，你卻是一瓣一瓣軟軟的；我怕熱，你怕冷；就連我們給別人的甜，都不屬於同一個季節。」</p>
+    </div>
+
+    <div class="reveal quote-card bg-gradient-to-r from-amber-500/20 via-orange-600/15 to-rose-500/15 border border-amber-300/35" onclick="burstCenter(event, 'gold')">
+      <p class="text-sm text-amber-200/85 mb-2">橘子用力把身體抵上那道裂縫，雖然依然碰不到她，聲音卻亮得足以劈開整個黑夜：</p>
+      <p class="text-lg sm:text-xl font-bold text-amber-100 leading-relaxed">
+        「不能比較，意思從來都不是不能在一起！你不需要學我圓滾滾地香，我也不需要學你安靜又漂亮——正因為我們誰都不像誰，才沒有人能取代你在我心中的位置。」
+      </p>
+      <p class="sans-ui text-xs text-amber-300/75 mt-3">點擊這句台詞引爆金色柑橘火花 ✦</p>
+    </div>
+
+    <p class="reveal text-base sm:text-[17.5px] leading-[1.95] text-slate-100/90">
+      那一夜，蘋果沒有哭。只是她光滑的果皮上，悄悄凝結出一層細小得像星屑一樣的露水。
+    </p>
+  </article>
+
+  <!-- CHAPTER 2 -->
+  <article id="ch2" data-scene-trigger="ch2" class="pt-12 pb-24 space-y-7">
+    <div class="reveal text-center sm:text-left">
+      <div class="sans-ui text-xs tracking-[0.25em] text-sky-300/85 uppercase mb-2">Chapter 02  •  4°C Frost</div>
+      <h2 class="text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 via-sky-300 to-blue-300">
+        零下四度的玻璃牢籠
+      </h2>
+    </div>
+
+    <figure class="reveal">
+      <div class="cinema-frame" data-lightbox-caption="第二章劇照：冰藍霜霧的冷藏櫃裡，隔著雨幕遙望逐漸熄滅的暖橘燈火">
+        <img data-img="separation" src="./images/separation.jpg" alt="第二章 零下四度的玻璃牢籠" />
+        <div class="sheen"></div>
+      </div>
+      <figcaption class="sans-ui text-xs text-sky-200/70 text-center mt-2.5 italic">▲ 冰藍霜霧的冷藏櫃裡，隔著雨幕遙望逐漸熄滅的暖橘燈火</figcaption>
+    </figure>
+
+    <div class="reveal space-y-5 text-base sm:text-[17.5px] leading-[1.95] text-slate-100/95">
+      <p>命運的裂縫，總在最溫暖的時候轟然坍塌。</p>
+      <p>三天後，十年來最強的寒流伴隨暴雨席捲整座城市。冷風像刀子一樣劈開騎樓。老闆皺起眉頭，一把抱起整排蘋果，將她關進了店內最深處那座嗡嗡作響的雙層玻璃冷藏櫃裡；與此同時，他把正值產季的橘子全都推到雨幕邊緣的暖黃燈泡底下，在木箱上插起一塊鮮紅的紙牌：</p>
+    </div>
+
+    <div class="reveal quote-card bg-gradient-to-r from-sky-900/60 via-cyan-950/60 to-blue-950/60 border border-cyan-300/35 text-center" onclick="burstCenter(event, 'ice')">
+      <p class="text-lg sm:text-xl font-bold tracking-wider text-cyan-100">
+        「今夜出清  •  暖冬砂糖橘  •  最後一籃，售完為止。」
+      </p>
+      <p class="sans-ui text-xs text-cyan-300/75 mt-2">點擊觸發冰霜雨霧 ❄</p>
+    </div>
+
+    <div class="reveal space-y-5 text-base sm:text-[17.5px] leading-[1.95] text-slate-100/95">
+      <p>「轟」的一聲，玻璃門緊緊吸附上磁條。世界瞬間被抽空成冰藍色的寂靜。</p>
+      <p>冷氣出風口噴出白色的霜霧，徹底斬斷了那股曾經陪伴她無數個深夜的柑橘香氣。她第一次發現，所謂「最完美的保鮮」，其實是一座零下四度、安靜到令人發瘋的玻璃牢籠。她拚命滾動身體想靠近門邊，卻只換來冷硬鐵架沉悶的撞擊聲。</p>
+      <p>暴雨拍打著騎樓。一雙又一雙撐著傘的手伸進那片暖黃的燈光裡。十顆、五顆、三顆……遠處木箱裡那座金黃色的小太陽，正以令人窒息的速度一點一點縮小。</p>
+      <p class="text-cyan-200 font-semibold">「別走……不要把他也帶走！」她在心裡嘶喊，冰冷的果皮在霧氣上貼出一圈模糊的白痕，卻沒有半個人聽見一顆蘋果的崩潰。</p>
+      <p>傍晚六點十七分，整座木箱裡，只剩下最後一顆橘子，孤零零地亮在雨水飛濺的街燈底下。就在那一秒，一個抱著帆布袋的年輕女生快步跑進騎樓，收起滴水的傘，毫不猶豫地伸出手，把最後那顆亮得發燙的橘子，直接撈進了袋子裡。</p>
+      <p>燈光彷彿在那一瞬間全部熄滅了。</p>
+      <p>她望著空蕩蕩的橘子木箱，胸口像是被冰霜硬生生掏空。原來這就是童話的結局——被分開的蘋果與橘子，終究只能各自被不同的人生買走，在兩座永遠不相交的廚房裡，靜靜腐爛成彼此的遺憾。</p>
+    </div>
+  </article>
+
+  <!-- CHAPTER 3 -->
+  <article id="ch3" data-scene-trigger="ch3" class="pt-12 pb-24 space-y-7">
+    <div class="reveal text-center sm:text-left">
+      <div class="sans-ui text-xs tracking-[0.25em] text-orange-300/90 uppercase mb-2">Chapter 03  •  Supernova</div>
+      <h2 class="text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-orange-300 to-rose-300">
+        帆布袋裡的超新星
+      </h2>
+    </div>
+
+    <figure class="reveal">
+      <div class="cinema-frame finale-aura" data-lightbox-caption="第三章劇照：黑暗帆布袋裡，一冷一暖兩顆果實相撞的金色超新星瞬間">
+        <img data-img="reunion" src="./images/reunion.jpg" alt="第三章 帆布袋裡的超新星" />
+        <div class="sheen"></div>
+      </div>
+      <figcaption class="sans-ui text-xs text-amber-200/75 text-center mt-2.5 italic">▲ 黑暗帆布袋裡，一冷一暖兩顆果實相撞的金色超新星瞬間</figcaption>
+    </figure>
+
+    <div class="reveal space-y-5 text-base sm:text-[17.5px] leading-[1.95] text-slate-100/95">
+      <p>她沒有看見的是，就在女生轉身準備衝進雨夜的那一秒，店門口懸掛的風鈴突然被一陣狂風猛地撞響。</p>
+      <p>女生停住了腳步。她低頭看著懷裡鼓鼓的帆布袋，像是被某股看不見的暖流輕輕拉了一下衣角，突然笑著喃喃自語：「奇怪……這種冷得像世界的盡頭一樣的雨夜，總覺得袋子裡，還少了一顆脆脆的紅蘋果。」</p>
+      <p class="text-xl sm:text-2xl font-bold text-sky-200 tracking-wide">下一秒，磁條門「嘩」地被猛然拉開！</p>
+      <p>潮濕而滾燙的雨夜空氣，像海嘯一樣衝進了那座死寂的藍色冰牢。一隻溫熱的手指穿過霧氣，精準無比地握住了那顆沾滿冰露的深紅蘋果。</p>
+      <p>失重感席捲而來。帆布袋的束口拉緊——世界瞬間墜入一片漆黑。</p>
+      <p>可是這一次，黑暗沒有冷氣，也沒有恐懼。就在袋子隨著女生的腳步輕輕晃動的那一刻，一股熟悉得讓她幾乎靈魂出竅的柑橘精油香，轟然在黑暗中炸開成一場漫天的金色煙火！</p>
+      <p>一束從袋口縫隙洩入的街燈，精準地照亮了棉布的褶皺。一顆亮澄澄、帶著微溫的小太陽正從布摺深處朝她滾來——凹凸不平的橘皮，在億萬顆閃耀的微光粒子裡，輕輕、堅定地貼上了她冰冷得還在發抖的紅臉頰。</p>
+      <p class="text-2xl font-bold text-amber-300 tracking-wide text-center py-2">冰露融化成光，香氣燃燒成星。</p>
+      <p>「好久不見啊，紅禮服小姐。」橘子的聲音微微顫抖，卻依舊亮得像正午的太陽。</p>
+      <p>「笨蛋……我以為你已經先被帶走了！」蘋果幾乎把整個人埋進他散發的暖意裡，所有克制了幾百個夜晚的冷靜，這一秒徹底瓦解。</p>
+    </div>
+
+    <div class="reveal quote-card bg-gradient-to-br from-rose-600/25 via-orange-500/20 to-amber-400/20 border border-rose-300/40" onclick="superExplosion()">
+      <p class="text-sm text-rose-100/85 mb-2">「怎麼可能。」橘子緊緊貼著她，在晃動的夜色裡低聲笑了起來：</p>
+      <p class="text-lg sm:text-xl font-bold text-amber-50 leading-relaxed">
+        「我在袋子底下死死抓著布摺，一直在等著一個怕熱的笨蛋滾進來。你看，我沒騙你吧——不能比較，從來都不是我們的結局。」
+      </p>
+      <p class="sans-ui text-xs text-rose-200/85 mt-3">點擊這段重逢，引爆超新星粒子雨 💥</p>
+    </div>
+  </article>
+
+  <!-- CHAPTER 4 -->
+  <article id="ch4" data-scene-trigger="ch4" class="pt-12 pb-16 space-y-7">
+    <div class="reveal text-center sm:text-left">
+      <div class="sans-ui text-xs tracking-[0.25em] text-amber-200/85 uppercase mb-2">Chapter 04  •  Epilogue</div>
+      <h2 class="text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-orange-200 to-rose-200">
+        沒有隔板的宇宙
+      </h2>
+    </div>
+
+    <figure class="reveal">
+      <div class="cinema-frame" data-lightbox-caption="第四章劇照：雨夜公寓的暖黃檯燈下，再也沒有木板與玻璃的白色陶瓷果盤">
+        <img data-img="finale" src="./images/finale.jpg" alt="第四章 沒有隔板的宇宙" />
+        <div class="sheen"></div>
+      </div>
+      <figcaption class="sans-ui text-xs text-amber-100/70 text-center mt-2.5 italic">▲ 雨夜公寓的暖黃檯燈下，再也沒有木板與玻璃的白色陶瓷果盤</figcaption>
+    </figure>
+
+    <div class="reveal space-y-5 text-base sm:text-[17.5px] leading-[1.95] text-slate-100/95">
+      <p>那天晚上，雨水在落地窗上畫出一條條發光的銀線，遠方的城市燈火被暈染成整片溫柔的金色星海。</p>
+      <p>一雙溫柔的手，洗去他們身上的霜霧與街塵，細心地擦乾每一滴水珠，然後將他們輕輕放進餐桌中央那隻溫潤的白色陶瓷果盤裡。旁邊剛泡好的紅茶正冒著緩緩升起的白色水氣，暖黃色的檯燈把整張深色胡桃木餐桌照得像一座專屬兩人的小星球。</p>
+      <p>沒有兩公分厚的木板。沒有零下四度的玻璃門。沒有任何一張標註價格、產地與標準的標籤。</p>
+      <p>白色的陶瓷果盤不大，卻足夠裝下他們的整個宇宙。她不再怕冷得孤單，他也不再擔心自己不夠完美——紅得耀眼的果皮，正穩穩倚靠著暖得發亮的橘光，彷彿兩顆原本繞著不同恆星公轉的行星，終於在這個冬雨綿綿的夜晚，撞進了彼此唯一的軌道。</p>
+    </div>
+
+    <!-- Finale Interactive Moment -->
+    <div id="finale-card" class="reveal rounded-3xl p-8 text-center border border-amber-300/35 bg-gradient-to-br from-amber-500/15 via-rose-500/10 to-orange-950/50 backdrop-blur-lg mt-10">
+      <p class="text-lg sm:text-xl leading-relaxed text-amber-50 mb-4 italic">
+        「我們從來都不是同類。她是山谷的霜，他是南方的光；她清脆得像一場初雪，他炙熱得像整季太陽。」
+      </p>
+      <p class="text-lg sm:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-200 via-amber-200 to-orange-300 leading-relaxed mb-7">
+        而這世上所有最轟轟烈烈的愛情，本來就不需要比較——只要剛好在同一個果盤裡，靠在一起，就足以照亮整個冬天。
+      </p>
+      <div class="sans-ui flex flex-wrap items-center justify-center gap-3">
+        <button id="celebrate-btn" onclick="celebrateFinale()" class="px-7 py-3.5 rounded-full bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400 text-white font-bold text-sm shadow-xl shadow-orange-500/40 hover:scale-105 transition cursor-pointer">
+          🍎🍊 把他們放進同一個果盤・施放冬日煙火 ✨
+        </button>
+        <a href="https://docs.google.com/document/d/16GZ2W1ZYh_ij427lx5I9YQyvNpBO2-K6bRZyFCXDrxw/edit" target="_blank" rel="noopener" class="px-5 py-3.5 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition">
+          查看 Google 文件典藏版 ↗
+        </a>
+      </div>
+      <p id="finale-msg" class="sans-ui text-xs text-amber-200/90 mt-4 min-h-[1.25rem]"></p>
+    </div>
+
+    <!-- Full Gallery Strip -->
+    <div class="reveal pt-10">
+      <div class="sans-ui text-xs tracking-[0.2em] text-slate-400 text-center uppercase mb-4">全片 5 幅原創電影劇照一覽（點擊放大）</div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <button class="rounded-xl overflow-hidden border border-white/15 hover:border-amber-300/60 transition cursor-pointer" onclick="openLightboxKey('cover','序幕主視覺：當冰冷的高山之紅，撞見熾熱的南方之光')">
+          <img data-img="cover" src="./images/cover.jpg" class="w-full aspect-video object-cover hover:scale-110 transition duration-500" alt="序幕" />
+        </button>
+        <button class="rounded-xl overflow-hidden border border-white/15 hover:border-amber-300/60 transition cursor-pointer" onclick="openLightboxKey('divider','第一章劇照：午夜兩公分木板縫隙裡的金色橘光')">
+          <img data-img="divider" src="./images/divider.jpg" class="w-full aspect-video object-cover hover:scale-110 transition duration-500" alt="第一章" />
+        </button>
+        <button class="rounded-xl overflow-hidden border border-white/15 hover:border-cyan-300/60 transition cursor-pointer" onclick="openLightboxKey('separation','第二章劇照：零下四度的雙層玻璃冷藏櫃')">
+          <img data-img="separation" src="./images/separation.jpg" class="w-full aspect-video object-cover hover:scale-110 transition duration-500" alt="第二章" />
+        </button>
+        <button class="rounded-xl overflow-hidden border border-white/15 hover:border-orange-300/60 transition cursor-pointer" onclick="openLightboxKey('reunion','第三章劇照：帆布袋裡的金色超新星重逢')">
+          <img data-img="reunion" src="./images/reunion.jpg" class="w-full aspect-video object-cover hover:scale-110 transition duration-500" alt="第三章" />
+        </button>
+        <button class="col-span-2 sm:col-span-1 rounded-xl overflow-hidden border border-white/15 hover:border-amber-300/60 transition cursor-pointer" onclick="openLightboxKey('finale','第四章劇照：沒有隔板的白色陶瓷果盤')">
+          <img data-img="finale" src="./images/finale.jpg" class="w-full aspect-video object-cover hover:scale-110 transition duration-500" alt="第四章" />
+        </button>
+      </div>
+    </div>
+  </article>
+
+  <footer class="sans-ui text-center text-xs text-slate-400/75 pt-8 border-t border-white/10">
+    《不能比較的我們》互動電影繪本版  •  由 Antigravity 原創撰寫、生成 5 幅電影劇照並建置即時粒子特效  •  2026-12-23
+  </footer>
+</main>
+
+<!-- Lightbox Modal -->
+<div id="lightbox" onclick="closeLightbox()">
+  <div class="max-w-5xl w-full space-y-3 text-center" onclick="event.stopPropagation()">
+    <img id="lightbox-img" src="" class="w-full max-h-[80vh] object-contain rounded-2xl border border-white/20 shadow-2xl mx-auto" alt="" />
+    <p id="lightbox-cap" class="sans-ui text-sm text-amber-100/90"></p>
+    <button onclick="closeLightbox()" class="sans-ui px-5 py-2 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-white text-xs cursor-pointer">關閉預覽 ✕</button>
+  </div>
+</div>
+
+<script>
+const IMGS = {
+  cover: "./images/cover.jpg",
+  divider: "./images/divider.jpg",
+  separation: "./images/separation.jpg",
+  reunion: "./images/reunion.jpg",
+  finale: "./images/finale.jpg"
+};
+
+document.querySelectorAll('img[data-img]').forEach(img => {
+  const k = img.dataset.img;
+  if (IMGS[k]) img.src = IMGS[k];
+});
+window.openLightboxKey = function(key, cap) {
+  if (IMGS[key]) openLightbox(IMGS[key], cap);
+};
+
+// ================= AUDIO SYNTH (Zero external assets) =================
+let audioEnabled = false;
+let audioCtx = null;
+const soundBtn = document.getElementById('sound-btn');
+soundBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  audioEnabled = !audioEnabled;
+  if (audioEnabled && !audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  soundBtn.textContent = audioEnabled ? '🔊 音效' : '🔇 音效';
+  if (audioEnabled) playChime(523.25);
+});
+
+function playChime(freq = 587.33, vol = 0.06) {
+  if (!audioEnabled || !audioCtx) return;
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.02, audioCtx.currentTime + 0.35);
+    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.9);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.95);
+  } catch {}
+}
+
+// ================= FX TOGGLE =================
+let intenseFX = true;
+const fxBtn = document.getElementById('fx-btn');
+fxBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  intenseFX = !intenseFX;
+  document.body.classList.toggle('calm-mode', !intenseFX);
+  fxBtn.textContent = intenseFX ? '✨ 炸裂' : '🌙 柔和';
+});
+
+// ================= CANVAS PARTICLE ENGINE =================
+const canvas = document.getElementById('fx-canvas');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0;
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+let currentScene = 'prologue';
+const ambient = [];
+const bursts = [];
+
+function randomAmbient(scene) {
+  const isRain = scene === 'ch2';
+  const colors = {
+    prologue: ['#fb7185', '#fb923c', '#fde68a', '#bae6fd'],
+    ch1: ['#fbbf24', '#fb923c', '#f59e0b', '#93c5fd'],
+    ch2: ['#7dd3fc', '#bae6fd', '#e0f2fe'],
+    ch3: ['#fbbf24', '#f97316', '#fb7185', '#fef08a'],
+    ch4: ['#fde68a', '#fb923c', '#fda4af', '#fff7ed'],
+  }[scene] || ['#fbbf24'];
+  return {
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: isRain ? Math.random() * 1.4 + 0.6 : Math.random() * 3.2 + 0.8,
+    vx: isRain ? -2.2 - Math.random() * 1.2 : (scene === 'ch1' ? -0.45 - Math.random() * 0.45 : (Math.random() - 0.5) * 0.55),
+    vy: isRain ? 9 + Math.random() * 7 : -0.25 - Math.random() * 0.55,
+    alpha: Math.random() * 0.65 + 0.2,
+    phase: Math.random() * Math.PI * 2,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rain: isRain,
+    len: 14 + Math.random() * 20,
+  };
+}
+
+for (let i = 0; i < 80; i++) ambient.push(randomAmbient('prologue'));
+
+function spawnBurst(x, y, count = 28, mode = 'mixed') {
+  const palettes = {
+    mixed: ['#ef4444', '#fb7185', '#f97316', '#fbbf24', '#fef08a'],
+    gold: ['#f97316', '#fbbf24', '#fde047', '#fff7ed'],
+    ice: ['#38bdf8', '#7dd3fc', '#bae6fd', '#e0f2fe'],
+  };
+  const pal = palettes[mode] || palettes.mixed;
+  const n = intenseFX ? count : Math.ceil(count * 0.4);
+  for (let i = 0; i < n; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = (Math.random() * 5.2 + 1.4) * (mode === 'mixed' ? 1.15 : 1);
+    bursts.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 0.8,
+      r: Math.random() * 3.8 + 1.4,
+      life: 1,
+      decay: 0.012 + Math.random() * 0.018,
+      color: pal[Math.floor(Math.random() * pal.length)],
+    });
+  }
+  // ripple DOM ring
+  const ring = document.createElement('div');
+  ring.className = 'spark-ring';
+  ring.style.left = x + 'px';
+  ring.style.top = y + 'px';
+  if (mode === 'ice') ring.style.borderColor = 'rgba(125,211,252,0.9)';
+  document.body.appendChild(ring);
+  setTimeout(() => ring.remove(), 680);
+}
+
+window.burstCenter = function(e, mode = 'gold') {
+  e.stopPropagation();
+  spawnBurst(e.clientX, e.clientY, 40, mode);
+  playChime(mode === 'ice' ? 783.99 : 659.25, 0.08);
+};
+
+window.superExplosion = function() {
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  for (let i = 0; i < 4; i++) {
+    setTimeout(() => {
+      const rx = W * (0.2 + Math.random() * 0.6);
+      const ry = H * (0.22 + Math.random() * 0.48);
+      spawnBurst(rx, ry, 50, 'mixed');
+      playChime(notes[i % notes.length], 0.07);
+    }, i * 160);
+  }
+};
+
+let celebratedCount = 0;
+window.celebrateFinale = function() {
+  celebratedCount++;
+  const card = document.getElementById('finale-card');
+  card.classList.add('finale-aura');
+  const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+  for (let i = 0; i < 6; i++) {
+    setTimeout(() => {
+      spawnBurst(W * (0.15 + Math.random() * 0.7), H * (0.18 + Math.random() * 0.52), 55, i % 2 === 0 ? 'gold' : 'mixed');
+      playChime(notes[i % notes.length], 0.08);
+    }, i * 180);
+  }
+  const msg = document.getElementById('finale-msg');
+  msg.textContent = celebratedCount === 1
+    ? '🍎 橘子靠上了蘋果：冬雨還在下，但這個果盤裡全是春天 ✨'
+    : `✨ 你已為他們點亮第 ${celebratedCount} 次冬日煙火！`;
+};
+
+// Click anywhere sparks subtly
+document.addEventListener('click', (e) => {
+  if (e.target.closest('button, a, .quote-card, .cinema-frame, #lightbox')) return;
+  spawnBurst(e.clientX, e.clientY, 16, currentScene === 'ch2' ? 'ice' : 'mixed');
+  playChime(currentScene === 'ch2' ? 698.46 : 587.33, 0.04);
+});
+
+function animate() {
+  ctx.clearRect(0, 0, W, H);
+  // Ambient layer
+  for (let i = 0; i < ambient.length; i++) {
+    const p = ambient[i];
+    p.phase += 0.025;
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.y < -20) { p.y = H + 20; p.x = Math.random() * W; }
+    if (p.y > H + 30) { p.y = -20; p.x = Math.random() * W; }
+    if (p.x < -30) { p.x = W + 20; }
+    if (p.x > W + 30) { p.x = -20; }
+
+    ctx.save();
+    if (p.rain) {
+      ctx.strokeStyle = p.color;
+      ctx.globalAlpha = p.alpha * 0.48;
+      ctx.lineWidth = p.r;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + p.vx * 2.2, p.y + p.len);
+      ctx.stroke();
+    } else {
+      const pulse = (Math.sin(p.phase) * 0.35 + 0.65);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha * pulse;
+      ctx.shadowBlur = currentScene === 'ch4' ? 14 : 9;
+      ctx.shadowColor = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * (currentScene === 'ch4' ? 1.35 : 1), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Burst sparks layer
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const b = bursts[i];
+    b.x += b.vx;
+    b.y += b.vy;
+    b.vy += 0.06; // soft gravity
+    b.vx *= 0.985;
+    b.life -= b.decay;
+    if (b.life <= 0) {
+      bursts.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = b.life;
+    ctx.fillStyle = b.color;
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = b.color;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ================= SCROLL PROGRESS, REVEAL & SCENE TRANSITIONS =================
+const progressBar = document.getElementById('progress-bar');
+const navLinks = document.querySelectorAll('[data-nav]');
+const sceneSections = document.querySelectorAll('[data-scene-trigger]');
+
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+  progressBar.style.width = pct + '%';
+});
+
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+function switchScene(scene) {
+  if (scene === currentScene) return;
+  currentScene = scene;
+  document.body.setAttribute('data-scene', scene);
+  navLinks.forEach(link => link.classList.toggle('active', link.dataset.nav === scene));
+  // Smoothly refresh ambient pool
+  ambient.length = 0;
+  const count = scene === 'ch2' ? 95 : 75;
+  for (let i = 0; i < count; i++) ambient.push(randomAmbient(scene));
+  if (scene === 'ch3' && intenseFX) {
+    spawnBurst(W * 0.5, H * 0.45, 42, 'gold');
+    playChime(783.99, 0.05);
+  }
+}
+
+const sceneObs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      switchScene(entry.target.dataset.sceneTrigger);
+    }
+  });
+}, { rootMargin: '-38% 0px -42% 0px', threshold: 0 });
+sceneSections.forEach(sec => sceneObs.observe(sec));
+
+// ================= 3D TILT + LIGHTBOX ON CINEMA FRAMES =================
+document.querySelectorAll('.cinema-frame').forEach(frame => {
+  frame.addEventListener('mousemove', (e) => {
+    if (!intenseFX) return;
+    const rect = frame.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    frame.style.transform = `perspective(900px) rotateY(${x * 5}deg) rotateX(${-y * 4}deg) scale(1.01)`;
+  });
+  frame.addEventListener('mouseleave', () => {
+    frame.style.transform = '';
+  });
+  frame.addEventListener('click', () => {
+    const img = frame.querySelector('img');
+    openLightbox(img.src, frame.dataset.lightboxCaption || '');
+  });
+});
+
+window.openLightbox = function(src, cap) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox-cap').textContent = cap;
+  document.getElementById('lightbox').classList.add('open');
+};
+window.closeLightbox = function() {
+  document.getElementById('lightbox').classList.remove('open');
+};
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeLightbox();
+});
+</script>
+</body>
+</html>
